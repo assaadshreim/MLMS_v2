@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issae>
+    <specialite nom="Informatique">
+        <etudiant username="samikaram@isae.edu.lb" password="100550">
+            <valeur>NFP121</valeur>
+            <valeur>NFA035</valeur>
+            <valeur>NFP107</valeur>
+        </etudiant>
+        <etudiant username="fadifarah@isae.edu.lb" password="100482">
+            <valeur>NFA032</valeur>
+            <valeur>NFA035</valeur>
+            <valeur>NFA007</valeur>
+            <valeur>NFA042</valeur>
+        </etudiant>
+        <etudiant username="jeanpierre@isae.edu.lb" password="100123">
+            <valeur>NFP121</valeur>
+            <valeur>NFA032</valeur>
+            <valeur>NFA035</valeur>
+        </etudiant>
+    </specialite>
+    <specialite nom="Electronique">
+        <etudiant username="marieclaire@isae.edu.lb" password="200100">
+            <valeur>ELE101</valeur>
+            <valeur>ELE102</valeur>
+            <valeur>ELE201</valeur>
+        </etudiant>
+        <etudiant username="ahmadali@isae.edu.lb" password="200201">
+            <valeur>ELE101</valeur>
+            <valeur>ELE103</valeur>
+        </etudiant>
+    </specialite>
+    <specialite nom="Mecanique">
+        <etudiant username="paulgeorges@isae.edu.lb" password="300150">
+            <valeur>MEC101</valeur>
+            <valeur>MEC102</valeur>
+            <valeur>MEC201</valeur>
+        </etudiant>
+    </specialite>
+</issae>

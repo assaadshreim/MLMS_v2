@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="MultimediaLibrary-impl" default="default" basedir="..">
+    
+    <property file="nbproject/project.properties"/>
+    
+    <target name="default" depends="compile,run" description="Build and run the project"/>
+    
+    <target name="init">
+        <mkdir dir="${build.classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+        <mkdir dir="data"/>
+    </target>
+    
+    <target name="compile" depends="init" description="Compile source code">
+        <javac srcdir="${src.dir}" 
+               destdir="${build.classes.dir}" 
+               encoding="${source.encoding}"
+               source="${javac.source}" 
+               target="${javac.target}"
+               includeantruntime="false">
+            <classpath>
+                <pathelement path="${javac.classpath}"/>
+            </classpath>
+        </javac>
+        <!-- Copy data files to build directory -->
+        <copy todir="${build.classes.dir}/../data" failonerror="false">
+            <fileset dir="data" includes="**/*"/>
+        </copy>
+    </target>
+    
+    <target name="run" depends="compile" description="Run the application">
+        <java classname="${main.class}" fork="true" dir="${basedir}">
+            <classpath>
+                <pathelement path="${build.classes.dir}"/>
+            </classpath>
+        </java>
+    </target>
+    
+    <target name="jar" depends="compile" description="Create JAR file">
+        <jar destfile="${dist.jar}" basedir="${build.classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+                <attribute name="Built-By" value="${application.vendor}"/>
+            </manifest>
+        </jar>
+        <!-- Copy data folder to dist -->
+        <copy todir="${dist.dir}/data" failonerror="false">
+            <fileset dir="data" includes="**/*"/>
+        </copy>
+        <echo message="JAR file created: ${dist.jar}"/>
+        <echo message="Run with: java -jar ${dist.jar}"/>
+    </target>
+    
+    <target name="clean" description="Clean build artifacts">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+        <delete dir="bin"/>
+    </target>
+    
+    <target name="rebuild" depends="clean,compile" description="Clean and rebuild"/>
+    
+    <target name="javadoc" depends="init" description="Generate Javadoc">
+        <mkdir dir="${dist.javadoc.dir}"/>
+        <javadoc sourcepath="${src.dir}" 
+                 destdir="${dist.javadoc.dir}"
+                 encoding="${source.encoding}"
+                 windowtitle="${javadoc.windowtitle}"
+                 author="${javadoc.author}"
+                 version="${javadoc.version}">
+            <classpath>
+                <pathelement path="${javac.classpath}"/>
+            </classpath>
+        </javadoc>
+    </target>
+    
+</project>

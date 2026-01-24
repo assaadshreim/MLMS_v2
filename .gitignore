@@ -1,0 +1,28 @@
+# Compiled class files
+bin/
+build/
+dist/
+*.class
+
+# Data files (generated at runtime)
+data/library_data.dat
+data/library_data.ser
+data/*.log
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# NetBeans private files
+nbproject/private/
+
+# Temporary files
+*.tmp
+*.bak
+sources.txt
+
+# OS files
+.DS_Store
+Thumbs.db
