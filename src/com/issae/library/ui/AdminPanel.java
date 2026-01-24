@@ -160,12 +160,16 @@ public class AdminPanel extends JPanel {
         JButton addQuizBtn = createStyledButton("Add Quiz", new Color(155, 89, 182));
         addQuizBtn.addActionListener(e -> showAddQuizDialog());
         
+        JButton editBtn = createStyledButton("Edit", new Color(241, 196, 15));
+        editBtn.addActionListener(e -> editSelectedMedia());
+        
         JButton deleteBtn = createStyledButton("Delete", new Color(231, 76, 60));
         deleteBtn.addActionListener(e -> deleteSelectedMedia());
         
         actionPanel.add(addDocBtn);
         actionPanel.add(addVideoBtn);
         actionPanel.add(addQuizBtn);
+        actionPanel.add(editBtn);
         actionPanel.add(deleteBtn);
         
         topPanel.add(filterPanel, BorderLayout.CENTER);
@@ -682,8 +686,425 @@ public class AdminPanel extends JPanel {
         }
     }
     
-    // ==================== STUDENT MANAGEMENT ====================
+    private void editSelectedMedia() {
+        int row = mediaTable.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a media to edit.");
+            return;
+        }
+        
+        Media media = displayedMedia.get(row);
+        
+        if (media instanceof Document) {
+            showEditDocumentDialog((Document) media);
+        } else if (media instanceof VideoLesson) {
+            showEditVideoDialog((VideoLesson) media);
+        } else if (media instanceof OnlineQuiz) {
+            showEditQuizDialog((OnlineQuiz) media);
+        } else {
+            JOptionPane.showMessageDialog(this, "Unknown media type. Cannot edit.");
+        }
+    }
     
+    private void showEditDocumentDialog(Document doc) {
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), 
+            "Edit Document", true);
+        dialog.setSize(500, 450);
+        dialog.setLocationRelativeTo(this);
+        
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 8, 8, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        
+        // Fields pre-filled with existing data
+        JTextField titleField = new JTextField(doc.getTitle(), 25);
+        JTextField authorField = new JTextField(doc.getAuthor(), 25);
+        JTextArea descArea = new JTextArea(doc.getDescription(), 3, 25);
+        descArea.setLineWrap(true);
+        JSpinner pageSpinner = new JSpinner(new SpinnerNumberModel(doc.getPageCount(), 1, 9999, 1));
+        JComboBox<String> formatCombo = new JComboBox<>(new String[]{"PDF", "DOCX", "TXT", "PPTX"});
+        formatCombo.setSelectedItem(doc.getFormat());
+        
+        // Subject combo - select current subject
+        JComboBox<String> subjectCombo = new JComboBox<>();
+        int currentSubjectIdx = 0;
+        List<Subject> allSubjects = libraryData.getAllSubjects();
+        for (int i = 0; i < allSubjects.size(); i++) {
+            Subject s = allSubjects.get(i);
+            subjectCombo.addItem(s.getCode() + " - " + s.getName());
+            if (doc.getSubject() != null && s.getCode().equals(doc.getSubject().getCode())) {
+                currentSubjectIdx = i;
+            }
+        }
+        subjectCombo.setSelectedIndex(currentSubjectIdx);
+        
+        int row = 0;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Title:"), gbc);
+        gbc.gridx = 1;
+        panel.add(titleField, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Author:"), gbc);
+        gbc.gridx = 1;
+        panel.add(authorField, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Description:"), gbc);
+        gbc.gridx = 1;
+        panel.add(new JScrollPane(descArea), gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Pages:"), gbc);
+        gbc.gridx = 1;
+        panel.add(pageSpinner, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Format:"), gbc);
+        gbc.gridx = 1;
+        panel.add(formatCombo, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Subject:"), gbc);
+        gbc.gridx = 1;
+        panel.add(subjectCombo, gbc);
+        
+        // Buttons
+        row++;
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton saveBtn = new JButton("Save Changes");
+        saveBtn.setBackground(new Color(46, 204, 113));
+        saveBtn.setForeground(Color.BLACK);
+        JButton cancelBtn = new JButton("Cancel");
+        
+        saveBtn.addActionListener(e -> {
+            String title = titleField.getText().trim();
+            String author = authorField.getText().trim();
+            
+            if (title.isEmpty() || author.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Title and Author are required!");
+                return;
+            }
+            
+            // Update document properties
+            doc.setTitle(title);
+            doc.setAuthor(author);
+            doc.setDescription(descArea.getText().trim());
+            doc.setPageCount((Integer) pageSpinner.getValue());
+            doc.setFormat((String) formatCombo.getSelectedItem());
+            
+            // Handle subject change
+            int selectedIdx = subjectCombo.getSelectedIndex();
+            Subject newSubject = allSubjects.get(selectedIdx);
+            Subject oldSubject = doc.getSubject();
+            
+            if (oldSubject != null && !oldSubject.getCode().equals(newSubject.getCode())) {
+                oldSubject.removeMedia(doc);
+                newSubject.addMedia(doc);
+                doc.setSubject(newSubject);
+            }
+            
+            refreshMediaTable();
+            refreshStatistics();
+            dialog.dispose();
+            
+            JOptionPane.showMessageDialog(this, "Document updated successfully!");
+        });
+        
+        cancelBtn.addActionListener(e -> dialog.dispose());
+        
+        buttonPanel.add(saveBtn);
+        buttonPanel.add(cancelBtn);
+        
+        gbc.gridx = 0; gbc.gridy = row;
+        gbc.gridwidth = 2;
+        panel.add(buttonPanel, gbc);
+        
+        dialog.add(panel);
+        dialog.setVisible(true);
+    }
+    
+    private void showEditVideoDialog(VideoLesson video) {
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), 
+            "Edit Video Lesson", true);
+        dialog.setSize(500, 500);
+        dialog.setLocationRelativeTo(this);
+        
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 8, 8, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        
+        // Fields pre-filled with existing data
+        JTextField titleField = new JTextField(video.getTitle(), 25);
+        JTextField authorField = new JTextField(video.getAuthor(), 25);
+        JTextArea descArea = new JTextArea(video.getDescription(), 3, 25);
+        descArea.setLineWrap(true);
+        JSpinner durationSpinner = new JSpinner(new SpinnerNumberModel(video.getDurationSeconds() / 60, 1, 600, 5));
+        JComboBox<String> resCombo = new JComboBox<>(new String[]{"720p", "1080p", "4K"});
+        resCombo.setSelectedItem(video.getResolution());
+        JCheckBox subtitlesCheck = new JCheckBox("Has Subtitles", video.hasSubtitles());
+        
+        // Subject combo - select current subject
+        JComboBox<String> subjectCombo = new JComboBox<>();
+        int currentSubjectIdx = 0;
+        List<Subject> allSubjects = libraryData.getAllSubjects();
+        for (int i = 0; i < allSubjects.size(); i++) {
+            Subject s = allSubjects.get(i);
+            subjectCombo.addItem(s.getCode() + " - " + s.getName());
+            if (video.getSubject() != null && s.getCode().equals(video.getSubject().getCode())) {
+                currentSubjectIdx = i;
+            }
+        }
+        subjectCombo.setSelectedIndex(currentSubjectIdx);
+        
+        int row = 0;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Title:"), gbc);
+        gbc.gridx = 1;
+        panel.add(titleField, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Instructor:"), gbc);
+        gbc.gridx = 1;
+        panel.add(authorField, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Description:"), gbc);
+        gbc.gridx = 1;
+        panel.add(new JScrollPane(descArea), gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Duration (min):"), gbc);
+        gbc.gridx = 1;
+        panel.add(durationSpinner, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Resolution:"), gbc);
+        gbc.gridx = 1;
+        panel.add(resCombo, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Options:"), gbc);
+        gbc.gridx = 1;
+        panel.add(subtitlesCheck, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Subject:"), gbc);
+        gbc.gridx = 1;
+        panel.add(subjectCombo, gbc);
+        
+        row++;
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton saveBtn = new JButton("Save Changes");
+        saveBtn.setBackground(new Color(46, 204, 113));
+        saveBtn.setForeground(Color.BLACK);
+        JButton cancelBtn = new JButton("Cancel");
+        
+        saveBtn.addActionListener(e -> {
+            String title = titleField.getText().trim();
+            String author = authorField.getText().trim();
+            
+            if (title.isEmpty() || author.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Title and Instructor are required!");
+                return;
+            }
+            
+            // Update video properties
+            video.setTitle(title);
+            video.setAuthor(author);
+            video.setDescription(descArea.getText().trim());
+            video.setDurationSeconds((Integer) durationSpinner.getValue() * 60);
+            video.setResolution((String) resCombo.getSelectedItem());
+            video.setHasSubtitles(subtitlesCheck.isSelected());
+            
+            // Handle subject change
+            int selectedIdx = subjectCombo.getSelectedIndex();
+            Subject newSubject = allSubjects.get(selectedIdx);
+            Subject oldSubject = video.getSubject();
+            
+            if (oldSubject != null && !oldSubject.getCode().equals(newSubject.getCode())) {
+                oldSubject.removeMedia(video);
+                newSubject.addMedia(video);
+                video.setSubject(newSubject);
+            }
+            
+            refreshMediaTable();
+            refreshStatistics();
+            dialog.dispose();
+            
+            JOptionPane.showMessageDialog(this, "Video lesson updated successfully!");
+        });
+        
+        cancelBtn.addActionListener(e -> dialog.dispose());
+        
+        buttonPanel.add(saveBtn);
+        buttonPanel.add(cancelBtn);
+        
+        gbc.gridx = 0; gbc.gridy = row;
+        gbc.gridwidth = 2;
+        panel.add(buttonPanel, gbc);
+        
+        dialog.add(panel);
+        dialog.setVisible(true);
+    }
+    
+    private void showEditQuizDialog(OnlineQuiz quiz) {
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), 
+            "Edit Online Quiz", true);
+        dialog.setSize(500, 550);
+        dialog.setLocationRelativeTo(this);
+        
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 8, 8, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        
+        // Fields pre-filled with existing data
+        JTextField titleField = new JTextField(quiz.getTitle(), 25);
+        JTextField authorField = new JTextField(quiz.getAuthor(), 25);
+        JTextArea descArea = new JTextArea(quiz.getDescription(), 3, 25);
+        descArea.setLineWrap(true);
+        JSpinner questionSpinner = new JSpinner(new SpinnerNumberModel(quiz.getQuestionCount(), 1, 100, 5));
+        JSpinner timeSpinner = new JSpinner(new SpinnerNumberModel(quiz.getTimeLimitMinutes(), 0, 180, 10));
+        JSpinner passSpinner = new JSpinner(new SpinnerNumberModel(quiz.getPassingScore(), 0, 100, 5));
+        JComboBox<DifficultyLevel> diffCombo = new JComboBox<>(DifficultyLevel.values());
+        diffCombo.setSelectedItem(quiz.getDifficulty());
+        
+        // Subject combo - select current subject
+        JComboBox<String> subjectCombo = new JComboBox<>();
+        int currentSubjectIdx = 0;
+        List<Subject> allSubjects = libraryData.getAllSubjects();
+        for (int i = 0; i < allSubjects.size(); i++) {
+            Subject s = allSubjects.get(i);
+            subjectCombo.addItem(s.getCode() + " - " + s.getName());
+            if (quiz.getSubject() != null && s.getCode().equals(quiz.getSubject().getCode())) {
+                currentSubjectIdx = i;
+            }
+        }
+        subjectCombo.setSelectedIndex(currentSubjectIdx);
+        
+        int row = 0;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Title:"), gbc);
+        gbc.gridx = 1;
+        panel.add(titleField, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Creator:"), gbc);
+        gbc.gridx = 1;
+        panel.add(authorField, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Description:"), gbc);
+        gbc.gridx = 1;
+        panel.add(new JScrollPane(descArea), gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Questions:"), gbc);
+        gbc.gridx = 1;
+        panel.add(questionSpinner, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Time Limit (min):"), gbc);
+        gbc.gridx = 1;
+        panel.add(timeSpinner, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Passing Score (%):"), gbc);
+        gbc.gridx = 1;
+        panel.add(passSpinner, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Difficulty:"), gbc);
+        gbc.gridx = 1;
+        panel.add(diffCombo, gbc);
+        
+        row++;
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Subject:"), gbc);
+        gbc.gridx = 1;
+        panel.add(subjectCombo, gbc);
+        
+        row++;
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton saveBtn = new JButton("Save Changes");
+        saveBtn.setBackground(new Color(46, 204, 113));
+        saveBtn.setForeground(Color.BLACK);
+        JButton cancelBtn = new JButton("Cancel");
+        
+        saveBtn.addActionListener(e -> {
+            String title = titleField.getText().trim();
+            String author = authorField.getText().trim();
+            
+            if (title.isEmpty() || author.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Title and Creator are required!");
+                return;
+            }
+            
+            // Update quiz properties
+            quiz.setTitle(title);
+            quiz.setAuthor(author);
+            quiz.setDescription(descArea.getText().trim());
+            quiz.setQuestionCount((Integer) questionSpinner.getValue());
+            quiz.setTimeLimitMinutes((Integer) timeSpinner.getValue());
+            quiz.setPassingScore((Integer) passSpinner.getValue());
+            quiz.setDifficulty((DifficultyLevel) diffCombo.getSelectedItem());
+            
+            // Handle subject change
+            int selectedIdx = subjectCombo.getSelectedIndex();
+            Subject newSubject = allSubjects.get(selectedIdx);
+            Subject oldSubject = quiz.getSubject();
+            
+            if (oldSubject != null && !oldSubject.getCode().equals(newSubject.getCode())) {
+                oldSubject.removeMedia(quiz);
+                newSubject.addMedia(quiz);
+                quiz.setSubject(newSubject);
+            }
+            
+            refreshMediaTable();
+            refreshStatistics();
+            dialog.dispose();
+            
+            JOptionPane.showMessageDialog(this, "Quiz updated successfully!");
+        });
+        
+        cancelBtn.addActionListener(e -> dialog.dispose());
+        
+        buttonPanel.add(saveBtn);
+        buttonPanel.add(cancelBtn);
+        
+        gbc.gridx = 0; gbc.gridy = row;
+        gbc.gridwidth = 2;
+        panel.add(buttonPanel, gbc);
+        
+        dialog.add(panel);
+        dialog.setVisible(true);
+    }
+    
+    // ==================== STUDENT MANAGEMENT ====================
+
     private JPanel createStudentManagementPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
