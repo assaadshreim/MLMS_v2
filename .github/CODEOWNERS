@@ -1,0 +1,20 @@
+# CODEOWNERS - GitHub Code Ownership File
+# This file defines the code owners for this repository
+# 
+# Copyright (c) 2026 Assaad Shreim. All Rights Reserved.
+# 
+# These owners will be requested for review when someone opens a pull request 
+# that modifies code that they own.
+
+# Global rule - Assaad Shreim owns all files in this repository
+*       @AssaadShreim
+
+# Source code ownership
+/src/   @AssaadShreim
+
+# Configuration files
+*.xml   @AssaadShreim
+*.bat   @AssaadShreim
+
+# Documentation
+*.md    @AssaadShreim

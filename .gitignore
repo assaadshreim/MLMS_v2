@@ -26,3 +26,25 @@ sources.txt
 # OS files
 .DS_Store
 Thumbs.db
+
+# Package files
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Log files
+*.log
+logs/
+
+# Maven/Gradle (if used in future)
+target/
+.gradle/
+build/
+
+# Environment files
+.env
+.env.local
+*.env

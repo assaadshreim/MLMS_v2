@@ -1,5 +1,15 @@
 # ISSAE-Cnam Multimedia Library Management System
 
+[![License](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
+[![Author](https://img.shields.io/badge/Author-Assaad%20Shreim-blue.svg)](AUTHORS)
+[![Java](https://img.shields.io/badge/Java-11%2B-orange.svg)](https://www.oracle.com/java/)
+
+> **© 2026 Assaad Shreim. All Rights Reserved.**
+> 
+> This is proprietary software. Unauthorized use, copying, modification, or distribution is strictly prohibited. See [LICENSE](LICENSE) for details.
+
+---
+
 ## Project Overview
 
 A comprehensive Java-based multimedia library management system designed for ISSAE-Cnam to manage educational resources including Documents, Video Lessons, and Online Quizzes. The system is built using Object-Oriented Design principles and implements **11 GoF (Gang of Four) Design Patterns**.
@@ -219,8 +229,27 @@ No existing code needs modification!
 | `build.xml` | Ant build file for NetBeans |
 | `data/universite.xml` | Student data file |
 
-## Author
-ISSAE-Cnam Development Team
+---
+
+## Author & Copyright
+
+**Assaad Shreim** - Sole Author and Copyright Owner
+
+- **Project:** ISSAE-Cnam Multimedia Library Management System
+- **Copyright:** © 2026 Assaad Shreim. All Rights Reserved.
+- **License:** Proprietary - All Rights Reserved
+
+See [AUTHORS](AUTHORS) for detailed attribution and [LICENSE](LICENSE) for terms.
+
+---
+
+## Legal Notice
+
+This software is protected by copyright law and international treaties. Unauthorized reproduction, modification, or distribution of this software, or any portion of it, may result in severe civil and criminal penalties.
+
+**All Rights Reserved.**
+
+---
 
 ## Version
 1.0.0
