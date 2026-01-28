@@ -7,14 +7,14 @@
 # that modifies code that they own.
 
 # Global rule - Assaad Shreim owns all files in this repository
-*       @AssaadShreim
+*       @assaadshreim
 
 # Source code ownership
-/src/   @AssaadShreim
+/src/   @assaadshreim
 
 # Configuration files
-*.xml   @AssaadShreim
-*.bat   @AssaadShreim
+*.xml   @assaadshreim
+*.bat   @assaadshreim
 
 # Documentation
-*.md    @AssaadShreim
+*.md    @assaadshreim
